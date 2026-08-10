@@ -1,37 +1,121 @@
 const express = require("express");
-const app = express();
 
+const app = express();
 app.use(express.json());
 
-let keys = [];
+// Memoria temporal de las keys
+const keys = new Map();
 
-// generar key con tiempo
+// Página principal para comprobar que el servidor está vivo
+app.get("/", (req, res) => {
+    res.json({
+        status: "online",
+        message: "Servidor de autenticación funcionando"
+    });
+});
+
+// Generar una key
+// Body:
+// { "minutos": 60 }
+// o
+// { "horas": 2 }
 app.post("/generate", (req, res) => {
-    const horas = req.body.horas || 1;
+    let minutos = Number(req.body.minutos);
 
-    const key = Math.random().toString(36).substring(2, 10);
-    const expira = Date.now() + (horas * 60 * 60 * 1000);
+    if (!Number.isFinite(minutos) || minutos <= 0) {
+        const horas = Number(req.body.horas);
 
-    keys.push({ key, expira });
+        if (Number.isFinite(horas) && horas > 0) {
+            minutos = horas * 60;
+        } else {
+            minutos = 60;
+        }
+    }
 
-    res.json({ key, expira });
+    // Limitar valores absurdamente grandes
+    minutos = Math.min(minutos, 60 * 24 * 30);
+
+    const caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let key = "";
+
+    for (let i = 0; i < 12; i++) {
+        key += caracteres.charAt(
+            Math.floor(Math.random() * caracteres.length)
+        );
+    }
+
+    const creada = Date.now();
+    const expira = creada + (minutos * 60 * 1000);
+
+    keys.set(key, {
+        creada,
+        expira
+    });
+
+    res.json({
+        status: "ok",
+        key,
+        minutos,
+        creada,
+        expira
+    });
 });
 
-// login
+// Validar una key
 app.post("/login", (req, res) => {
-    const { key } = req.body;
+    const key = String(req.body.key || "").trim();
 
-    const encontrada = keys.find(k => k.key === key);
-
-    if (!encontrada) {
-        return res.status(401).json({ status: "invalida" });
+    if (!key) {
+        return res.status(400).json({
+            status: "error",
+            message: "Falta la key"
+        });
     }
 
-    if (Date.now() > encontrada.expira) {
-        return res.status(401).json({ status: "expirada" });
+    const datos = keys.get(key);
+
+    if (!datos) {
+        return res.status(401).json({
+            status: "error",
+            message: "Key invalida"
+        });
     }
 
-    res.json({ status: "ok" });
+    if (Date.now() >= datos.expira) {
+        keys.delete(key);
+
+        return res.status(401).json({
+            status: "error",
+            message: "Key expirada"
+        });
+    }
+
+    const segundosRestantes = Math.floor(
+        (datos.expira - Date.now()) / 1000
+    );
+
+    res.json({
+        status: "ok",
+        message: "Autenticacion correcta",
+        expira: datos.expira,
+        segundosRestantes
+    });
 });
 
-app.listen(3000, () => console.log("Servidor corriendo en puerto 3000"));
+// Eliminar automáticamente keys expiradas
+setInterval(() => {
+    const ahora = Date.now();
+
+    for (const [key, datos] of keys.entries()) {
+        if (ahora >= datos.expira) {
+            keys.delete(key);
+        }
+    }
+}, 60 * 1000);
+
+// IMPORTANTE: Render proporciona el puerto mediante process.env.PORT
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Servidor corriendo en puerto ${PORT}`);
+});
