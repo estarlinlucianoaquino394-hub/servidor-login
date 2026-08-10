@@ -5,61 +5,43 @@ const app = express();
 
 app.use(express.json());
 
-// =====================================================
-// CONFIGURACIÓN
-// =====================================================
-
 const PORT = process.env.PORT || 3000;
 
-// IMPORTANTE:
-// En Render configura ADMIN_PASSWORD como variable de entorno.
-// Si no existe, usará esta contraseña temporal.
 const ADMIN_PASSWORD =
     process.env.ADMIN_PASSWORD || "CAMBIA-ESTA-CLAVE";
 
 const DATABASE_FILE = "./users.json";
 
 // =====================================================
-// CARGAR USUARIOS
+// CARGAR BASE DE DATOS
 // =====================================================
 
 let users = {};
 
 if (fs.existsSync(DATABASE_FILE)) {
-
     try {
-
         users = JSON.parse(
             fs.readFileSync(DATABASE_FILE, "utf8")
         );
-
     } catch (error) {
-
-        console.log(
-            "No se pudo leer users.json. Se iniciará vacío."
-        );
-
+        console.log("Error leyendo users.json");
         users = {};
-
     }
-
 }
 
 // =====================================================
-// GUARDAR USUARIOS
+// GUARDAR BASE DE DATOS
 // =====================================================
 
 function saveUsers() {
-
     fs.writeFileSync(
         DATABASE_FILE,
         JSON.stringify(users, null, 2)
     );
-
 }
 
 // =====================================================
-// GENERAR TEXTO ALEATORIO
+// TEXTO ALEATORIO
 // =====================================================
 
 function randomText(length) {
@@ -70,32 +52,25 @@ function randomText(length) {
     let result = "";
 
     for (let i = 0; i < length; i++) {
-
         result += characters.charAt(
             Math.floor(
                 Math.random() * characters.length
             )
         );
-
     }
 
     return result;
-
 }
 
 // =====================================================
-// PÁGINA PRINCIPAL
+// INICIO
 // =====================================================
 
 app.get("/", (req, res) => {
 
     res.json({
-
         status: "online",
-
-        message:
-            "Servidor de autenticación funcionando"
-
+        message: "Servidor de autenticación funcionando"
     });
 
 });
@@ -120,13 +95,12 @@ app.get("/generator", (req, res) => {
     content="width=device-width, initial-scale=1.0"
 >
 
-<title>Key Generator</title>
+<title>KEY GENERATOR</title>
 
 <style>
 
 * {
     box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -138,23 +112,22 @@ body {
     background:
         radial-gradient(
             circle at top,
-            #24104d 0%,
-            #0b0910 42%,
+            #25104d 0%,
+            #0c0912 45%,
             #050507 100%
         );
 
-    color: #fff;
+    color: white;
 
     font-family:
         Arial,
-        Helvetica,
         sans-serif;
 
     display: flex;
 
-    justify-content: center;
-
     align-items: center;
+
+    justify-content: center;
 
     padding: 20px;
 
@@ -163,37 +136,35 @@ body {
 .container {
 
     width: 100%;
-
-    max-width: 430px;
+    max-width: 440px;
 
 }
 
 .card {
 
-    background:
-        rgba(20, 18, 28, 0.96);
+    background: #14121b;
 
     border:
-        1px solid rgba(124, 77, 255, .35);
+        1px solid
+        rgba(124,77,255,.4);
 
     border-radius: 24px;
 
     padding: 25px;
 
     box-shadow:
-        0 0 35px rgba(124, 77, 255, .22),
-        0 20px 60px rgba(0,0,0,.5);
+        0 0 40px
+        rgba(124,77,255,.25);
 
 }
 
 .logo {
 
     width: 65px;
-
     height: 65px;
 
     margin:
-        0 auto 14px;
+        0 auto 15px;
 
     border-radius: 18px;
 
@@ -201,22 +172,16 @@ body {
         linear-gradient(
             135deg,
             #7C4DFF,
-            #9b72ff
+            #6335e8
         );
 
     display: flex;
 
+    justify-content: center;
     align-items: center;
 
-    justify-content: center;
-
     font-size: 30px;
-
     font-weight: bold;
-
-    box-shadow:
-        0 0 25px
-        rgba(124,77,255,.45);
 
 }
 
@@ -226,7 +191,7 @@ h1 {
 
     margin: 0;
 
-    font-size: 25px;
+    font-size: 24px;
 
     letter-spacing: 2px;
 
@@ -236,7 +201,7 @@ h1 {
 
     text-align: center;
 
-    color: #aaa5b8;
+    color: #aaa;
 
     font-size: 13px;
 
@@ -254,7 +219,7 @@ label {
     font-size: 13px;
 
     margin:
-        17px 0 8px;
+        15px 0 7px;
 
 }
 
@@ -265,19 +230,20 @@ select {
 
     height: 48px;
 
+    background: #0f0d14;
+
     border:
-        1px solid #302b3b;
+        1px solid
+        #302b3b;
 
     border-radius: 12px;
 
-    outline: none;
-
-    background: #121018;
-
-    color: #fff;
+    color: white;
 
     padding:
         0 14px;
+
+    outline: none;
 
     font-size: 14px;
 
@@ -286,11 +252,14 @@ select {
 input:focus,
 select:focus {
 
-    border-color: #7C4DFF;
+    border-color:
+        #7C4DFF;
 
-    box-shadow:
-        0 0 0 3px
-        rgba(124,77,255,.12);
+}
+
+button {
+
+    cursor: pointer;
 
 }
 
@@ -302,7 +271,7 @@ select:focus {
 
     margin-top: 24px;
 
-    border: 0;
+    border: none;
 
     border-radius: 13px;
 
@@ -318,20 +287,6 @@ select:focus {
     font-size: 15px;
 
     font-weight: bold;
-
-    letter-spacing: .7px;
-
-    cursor: pointer;
-
-    box-shadow:
-        0 8px 25px
-        rgba(124,77,255,.28);
-
-}
-
-.generate:active {
-
-    transform: scale(.98);
 
 }
 
@@ -349,10 +304,11 @@ select:focus {
 
     padding: 18px;
 
-    background: #100e16;
+    background: #0f0d14;
 
     border:
-        1px solid #302b3b;
+        1px solid
+        #302b3b;
 
     border-radius: 16px;
 
@@ -360,88 +316,76 @@ select:focus {
 
 .success {
 
-    color: #00e676;
-
     text-align: center;
+
+    color: #00e676;
 
     font-weight: bold;
 
-    margin-bottom: 15px;
+    margin-bottom: 18px;
 
 }
 
 .data {
 
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 
 }
 
-.data-title {
+.title {
 
-    color: #9992a7;
+    color: #999;
 
     font-size: 11px;
 
-    margin-bottom: 5px;
+    margin-bottom: 6px;
 
     text-transform: uppercase;
 
 }
 
-.data-row {
+.row {
 
     display: flex;
 
-    align-items: center;
-
-    gap: 8px;
+    gap: 7px;
 
 }
 
-.data-value {
+.value {
 
     flex: 1;
 
     min-width: 0;
 
-    padding: 11px;
-
-    background: #1b1822;
+    background: #1c1923;
 
     border-radius: 9px;
 
-    color: #fff;
+    padding: 12px;
 
     font-size: 13px;
 
     overflow: hidden;
 
-    text-overflow: ellipsis;
-
     white-space: nowrap;
+
+    text-overflow: ellipsis;
 
 }
 
 .copy {
 
-    border: 0;
-
-    background: #292432;
-
-    color: #cfc5ff;
+    border: none;
 
     border-radius: 9px;
 
     padding:
-        10px 12px;
+        0 12px;
 
-    cursor: pointer;
+    background: #292431;
 
-}
-
-.copy:active {
-
-    transform: scale(.95);
+    color: #cfc3ff;
 
 }
 
@@ -451,26 +395,25 @@ select:focus {
 
 }
 
-.copy-all {
+.copyAll {
 
     width: 100%;
 
     height: 45px;
 
-    margin-top: 8px;
+    margin-top: 5px;
 
     border:
-        1px solid #7C4DFF;
+        1px solid
+        #7C4DFF;
 
     border-radius: 10px;
 
     background: transparent;
 
-    color: #bba7ff;
+    color: #bdaeff;
 
     font-weight: bold;
-
-    cursor: pointer;
 
 }
 
@@ -482,13 +425,14 @@ select:focus {
 
     padding: 12px;
 
-    border-radius: 10px;
-
     background:
         rgba(255,82,82,.1);
 
     border:
-        1px solid rgba(255,82,82,.3);
+        1px solid
+        rgba(255,82,82,.3);
+
+    border-radius: 10px;
 
     color: #ff6b6b;
 
@@ -502,7 +446,7 @@ select:focus {
 
     text-align: center;
 
-    color: #625d6d;
+    color: #666;
 
     font-size: 10px;
 
@@ -520,16 +464,12 @@ select:focus {
 
 <div class="card">
 
-<div class="logo">
-K
-</div>
+<div class="logo">K</div>
 
-<h1>
-KEY GENERATOR
-</h1>
+<h1>KEY GENERATOR</h1>
 
 <div class="subtitle">
-Generador de cuentas de acceso
+Generador de Usuario, Contraseña y UID
 </div>
 
 <label>
@@ -539,12 +479,11 @@ Contraseña de administrador
 <input
     id="admin"
     type="password"
-    placeholder="Introduce la contraseña"
-    autocomplete="off"
+    placeholder="Contraseña de administrador"
 >
 
 <label>
-Duración de la cuenta
+Duración
 </label>
 
 <select id="duration">
@@ -611,15 +550,15 @@ Duración de la cuenta
 
     <div class="data">
 
-        <div class="data-title">
+        <div class="title">
             Usuario
         </div>
 
-        <div class="data-row">
+        <div class="row">
 
             <div
                 id="username"
-                class="data-value"
+                class="value"
             ></div>
 
             <button
@@ -635,15 +574,15 @@ Duración de la cuenta
 
     <div class="data">
 
-        <div class="data-title">
+        <div class="title">
             Contraseña
         </div>
 
-        <div class="data-row">
+        <div class="row">
 
             <div
                 id="password"
-                class="data-value"
+                class="value"
             ></div>
 
             <button
@@ -659,19 +598,43 @@ Duración de la cuenta
 
     <div class="data">
 
-        <div class="data-title">
+        <div class="title">
+            UID
+        </div>
+
+        <div class="row">
+
+            <div
+                id="uid"
+                class="value"
+            ></div>
+
+            <button
+                class="copy"
+                onclick="copyValue('uid')"
+            >
+                COPIAR
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="data">
+
+        <div class="title">
             Expira
         </div>
 
         <div
             id="expires"
-            class="data-value expire"
+            class="value expire"
         ></div>
 
     </div>
 
     <button
-        class="copy-all"
+        class="copyAll"
         onclick="copyAll()"
     >
         COPIAR CUENTA COMPLETA
@@ -690,8 +653,8 @@ Duración de la cuenta
 <script>
 
 let generatedUsername = "";
-
 let generatedPassword = "";
+let generatedUid = "";
 
 async function generateAccount() {
 
@@ -723,7 +686,7 @@ async function generateAccount() {
     if (!admin) {
 
         showError(
-            "Introduce la contraseña de administrador."
+            "Escribe la contraseña de administrador."
         );
 
         return;
@@ -731,13 +694,10 @@ async function generateAccount() {
     }
 
     error.style.display = "none";
-
     result.style.display = "none";
 
     button.disabled = true;
-
-    button.textContent =
-        "GENERANDO...";
+    button.textContent = "GENERANDO...";
 
     try {
 
@@ -767,20 +727,8 @@ async function generateAccount() {
                 }
             );
 
-        let data;
-
-        try {
-
-            data =
-                await response.json();
-
-        } catch (e) {
-
-            throw new Error(
-                "El servidor devolvió una respuesta inválida."
-            );
-
-        }
+        const data =
+            await response.json();
 
         if (
             !response.ok ||
@@ -802,6 +750,9 @@ async function generateAccount() {
         generatedPassword =
             data.password;
 
+        generatedUid =
+            data.uid;
+
         document
             .getElementById("username")
             .textContent =
@@ -813,6 +764,11 @@ async function generateAccount() {
                 data.password;
 
         document
+            .getElementById("uid")
+            .textContent =
+                data.uid;
+
+        document
             .getElementById("expires")
             .textContent =
                 formatDate(
@@ -822,10 +778,9 @@ async function generateAccount() {
         result.style.display =
             "block";
 
-    } catch (errorException) {
+    } catch (error) {
 
         showError(
-            errorException.message ||
             "No se pudo conectar con el servidor."
         );
 
@@ -843,20 +798,18 @@ async function generateAccount() {
 
 function formatDate(timestamp) {
 
-    const date =
-        new Date(timestamp);
-
-    return date.toLocaleString(
-        "es-DO",
-        {
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit"
-        }
-    );
+    return new Date(timestamp)
+        .toLocaleString(
+            "es-DO",
+            {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            }
+        );
 
 }
 
@@ -887,15 +840,11 @@ async function copyValue(id) {
             .clipboard
             .writeText(value);
 
-        alert(
-            "Copiado correctamente"
-        );
+        alert("Copiado");
 
     } catch (e) {
 
-        alert(
-            "No se pudo copiar"
-        );
+        alert("No se pudo copiar");
 
     }
 
@@ -905,11 +854,10 @@ async function copyAll() {
 
     if (
         !generatedUsername ||
-        !generatedPassword
+        !generatedPassword ||
+        !generatedUid
     ) {
-
         return;
-
     }
 
     const expires =
@@ -922,6 +870,8 @@ async function copyAll() {
         generatedUsername +
         "\\nContraseña: " +
         generatedPassword +
+        "\\nUID: " +
+        generatedUid +
         "\\nExpira: " +
         expires;
 
@@ -931,15 +881,11 @@ async function copyAll() {
             .clipboard
             .writeText(text);
 
-        alert(
-            "Cuenta completa copiada"
-        );
+        alert("Cuenta completa copiada");
 
     } catch (e) {
 
-        alert(
-            "No se pudo copiar"
-        );
+        alert("No se pudo copiar");
 
     }
 
@@ -955,21 +901,7 @@ async function copyAll() {
 });
 
 // =====================================================
-// GENERAR USUARIO Y CONTRASEÑA
-//
-// POST /generate
-//
-// {
-//     "admin_password": "TU_CLAVE",
-//     "horas": 24
-// }
-//
-// También acepta:
-//
-// {
-//     "admin_password": "TU_CLAVE",
-//     "minutos": 60
-// }
+// GENERAR CUENTA
 // =====================================================
 
 app.post("/generate", (req, res) => {
@@ -980,8 +912,6 @@ app.post("/generate", (req, res) => {
             String(
                 req.body.admin_password || ""
             );
-
-        // Comprobar administrador
 
         if (
             adminPassword !==
@@ -1003,9 +933,6 @@ app.post("/generate", (req, res) => {
             Number(
                 req.body.minutos
             );
-
-        // Si no mandaron minutos,
-        // usar horas.
 
         if (
             !Number.isFinite(minutos) ||
@@ -1041,7 +968,7 @@ app.post("/generate", (req, res) => {
                 30 * 24 * 60
             );
 
-        // Generar usuario
+        // Usuario
 
         let username;
 
@@ -1055,23 +982,40 @@ app.post("/generate", (req, res) => {
             users[username]
         );
 
-        // Generar contraseña
+        // Contraseña
 
         const password =
             randomText(12);
 
-        // Tiempo actual
+        // UID
+
+        let uid;
+
+        do {
+
+            uid =
+                "UID-" +
+                randomText(12);
+
+        } while (
+            Object.values(users)
+                .some(user => user.uid === uid)
+        );
+
+        // Tiempo
 
         const createdAt =
             Date.now();
 
-        // Tiempo de expiración
-
         const expiresAt =
             createdAt +
-            (minutos * 60 * 1000);
+            (
+                minutos *
+                60 *
+                1000
+            );
 
-        // Guardar usuario
+        // Guardar
 
         users[username] = {
 
@@ -1080,6 +1024,9 @@ app.post("/generate", (req, res) => {
 
             password:
                 password,
+
+            uid:
+                uid,
 
             createdAt:
                 createdAt,
@@ -1094,8 +1041,6 @@ app.post("/generate", (req, res) => {
 
         saveUsers();
 
-        // Respuesta
-
         res.json({
 
             status:
@@ -1106,6 +1051,9 @@ app.post("/generate", (req, res) => {
 
             password:
                 password,
+
+            uid:
+                uid,
 
             minutos:
                 minutos,
@@ -1137,46 +1085,45 @@ app.post("/generate", (req, res) => {
 });
 
 // =====================================================
-// LOGIN
+// LOGIN DEL APK
 //
-// POST /login
+// FORMATO QUE USA TU C++:
 //
-// {
-//     "username": "USR-XXXXXXXX",
-//     "password": "XXXXXXXXXXXX"
-// }
+// /login?user=XXX&pass=YYY&uid=ZZZ
 // =====================================================
 
-app.post("/login", (req, res) => {
+app.get("/login", (req, res) => {
 
     try {
 
         const username =
             String(
-                req.body.username || ""
+                req.query.user || ""
             ).trim();
 
         const password =
             String(
-                req.body.password || ""
+                req.query.pass || ""
             );
 
-        // Comprobar datos
+        const uid =
+            String(
+                req.query.uid || ""
+            ).trim();
+
+        // Faltan datos
 
         if (
             !username ||
-            !password
+            !password ||
+            !uid
         ) {
 
-            return res.status(400).json({
-
-                status:
-                    "error",
-
-                message:
-                    "Falta usuario o contraseña"
-
-            });
+            return res
+                .status(401)
+                .send(
+                    "Usuário e/ou senha incorreta!"
+                );
 
         }
 
@@ -1187,54 +1134,57 @@ app.post("/login", (req, res) => {
 
         if (!user) {
 
-            return res.status(401).json({
-
-                status:
-                    "error",
-
-                message:
-                    "Usuario o contraseña incorrectos"
-
-            });
+            return res
+                .status(401)
+                .send(
+                    "Usuário e/ou senha incorreta!"
+                );
 
         }
 
-        // Comprobar contraseña
+        // Contraseña
 
         if (
             user.password !==
             password
         ) {
 
-            return res.status(401).json({
-
-                status:
-                    "error",
-
-                message:
-                    "Usuario o contraseña incorrectos"
-
-            });
+            return res
+                .status(401)
+                .send(
+                    "Usuário e/ou senha incorreta!"
+                );
 
         }
 
-        // Comprobar si está desactivado
+        // UID
+
+        if (
+            user.uid !==
+            uid
+        ) {
+
+            return res
+                .status(401)
+                .send(
+                    "Usuário e/ou senha incorreta!"
+                );
+
+        }
+
+        // Cuenta desactivada
 
         if (!user.active) {
 
-            return res.status(401).json({
-
-                status:
-                    "error",
-
-                message:
-                    "Usuario desactivado"
-
-            });
+            return res
+                .status(401)
+                .send(
+                    "Usuário e/ou senha incorreta!"
+                );
 
         }
 
-        // Comprobar expiración
+        // Expiración
 
         const ahora =
             Date.now();
@@ -1249,65 +1199,34 @@ app.post("/login", (req, res) => {
 
             saveUsers();
 
-            return res.status(401).json({
-
-                status:
-                    "error",
-
-                message:
-                    "Usuario expirado"
-
-            });
+            return res
+                .status(401)
+                .send(
+                    "Usuário e/ou senha incorreta!"
+                );
 
         }
 
-        // Tiempo restante
+        // =================================================
+        // LOGIN CORRECTO
+        //
+        // TU C++ BUSCA EL UID EN LA RESPUESTA.
+        // POR ESO LO DEVOLVEMOS.
+        // =================================================
 
-        const segundosRestantes =
-            Math.floor(
-                (
-                    user.expiresAt -
-                    ahora
-                ) / 1000
-            );
-
-        // Login correcto
-
-        res.json({
-
-            status:
-                "ok",
-
-            message:
-                "Autenticación correcta",
-
-            username:
-                user.username,
-
-            createdAt:
-                user.createdAt,
-
-            expiresAt:
-                user.expiresAt,
-
-            segundosRestantes:
-                segundosRestantes
-
-        });
+        return res.send(
+            user.uid
+        );
 
     } catch (error) {
 
         console.error(error);
 
-        res.status(500).json({
-
-            status:
-                "error",
-
-            message:
-                "Error interno del servidor"
-
-        });
+        return res
+            .status(500)
+            .send(
+                "Erro interno do servidor"
+            );
 
     }
 
@@ -1378,6 +1297,12 @@ app.post("/check", (req, res) => {
         username:
             user.username,
 
+        password:
+            user.password,
+
+        uid:
+            user.uid,
+
         active:
             user.active &&
             !expirado,
@@ -1403,7 +1328,7 @@ app.post("/check", (req, res) => {
 });
 
 // =====================================================
-// DESACTIVAR AUTOMÁTICAMENTE USUARIOS EXPIRADOS
+// DESACTIVAR EXPIRADOS
 // =====================================================
 
 setInterval(() => {
@@ -1435,9 +1360,7 @@ setInterval(() => {
     }
 
     if (changed) {
-
         saveUsers();
-
     }
 
 }, 60 * 1000);
